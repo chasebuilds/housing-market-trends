@@ -21,6 +21,17 @@ from pathlib import Path
 
 HOME = "https://chasebuilds.github.io"
 
+# Identity badge for the live demo only. cb_badge.html is kept current by the badge tool
+# in the chase-builds workspace; edit it there, not here.
+CB_BADGE = (Path(__file__).resolve().parent / "cb_badge.html").read_text(encoding="utf-8").strip()
+
+
+def add_badge(page: str) -> str:
+    if "<!-- cb-badge:start -->" in page:
+        return page
+    i = page.rfind("</body>")
+    return page[:i] + CB_BADGE + "\n" + page[i:] if i >= 0 else page + CB_BADGE + "\n"
+
 
 def apply(site: Path, meta: dict[str, str], repo_root: Path) -> None:
     page = site / "index.html"
@@ -64,7 +75,7 @@ def apply(site: Path, meta: dict[str, str], repo_root: Path) -> None:
             text = text.replace("</body>", footer + "\n</body>", 1)
         else:
             text += footer
-    page.write_text(text, encoding="utf-8", newline="\n")
+    page.write_text(add_badge(text), encoding="utf-8", newline="\n")
     print(f"page_meta: {page} -> {meta['title']!r}")
 
 
